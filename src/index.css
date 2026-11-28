@@ -14,3 +14,14 @@ body {
 }
 
 @import "tailwindcss";
+/* Keep manual numeric entry and native validation across desktop and mobile. */
+.property-form-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.property-form-input[type="number"]::-webkit-inner-spin-button,
+.property-form-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

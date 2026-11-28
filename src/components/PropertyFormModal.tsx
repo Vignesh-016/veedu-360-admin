@@ -30,19 +30,19 @@ import { Json } from '../database.types';
 
 const defaultHouseDetails: HouseDetailsJson = {
     house_name: '',
-    house_type: 'APARTMENT_FLAT', num_bedrooms: 0, num_bathrooms: 0, num_balconies: 0,
-    total_floors: 1, floor_number: 1, num_carparking: 0, furnished_status: 'UNFURNISHED',
+    house_type: 'APARTMENT_FLAT',
+    furnished_status: 'UNFURNISHED',
     facing_direction: 'NORTH', is_corner_plot: false, water_source: 'MUNICIPAL', power_backup: 'NONE',
     lift_facility_available: false
 };
 const defaultLandDetails: LandDetailsJson = {
     land_name: '',
-    land_type: 'RESIDENTIAL', plot_dimensions: '', road_access_width_ft: 0,
+    land_type: 'RESIDENTIAL', plot_dimensions: '',
     is_corner_plot: false, is_dtcp_approved: false
 };
 const defaultBuildingDetails: BuildingDetailsJson = {
     building_name: '',
-    building_type: 'OFFICE', total_floors: 1, num_units: 1, available_units: 1, common_amenities: [],
+    building_type: 'OFFICE', common_amenities: [],
 };
 
 interface PropertyFormModalProps {
@@ -160,9 +160,8 @@ function PropertyFormModalBody({
         setDetailsState(prev => ({ ...prev, [field]: value }));
     }, []);
 
-    const parseNumberInput = (value: string): number => Number(value) || 0;
-    const parseNullableNumberInput = (value: string): number | undefined => value === '' ? undefined : Number(value) || undefined;
-    const parseNullableFloatInput = (value: string): number | undefined => value === '' ? undefined : parseFloat(value) || undefined;
+    const parseNullableNumberInput = (value: string): number | undefined => value === '' ? undefined : Number(value);
+    const parseNullableFloatInput = (value: string): number | undefined => value === '' ? undefined : parseFloat(value);
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -252,7 +251,7 @@ function PropertyFormModalBody({
             <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">{icon}</div>
                 {type === 'textarea' ? (<textarea id={id} value={value ?? ''} onChange={onChange} rows={rows || 3} className={`pl-10 ${getBaseInputClasses()}`} placeholder={placeholder} required={required} disabled={loading} />)
-                    : (<input type={type} id={id} value={value ?? ''} onChange={onChange} className={`pl-10 ${getBaseInputClasses()}`} placeholder={placeholder} min={min} step={step} required={required} disabled={loading} />)}
+                    : (<input type={type} inputMode={type === 'number' ? (step && step !== '1' ? 'decimal' : 'numeric') : undefined} id={id} value={value ?? ''} onChange={onChange} className={`property-form-input pl-10 ${getBaseInputClasses()}`} placeholder={placeholder} min={min} step={step} required={required} disabled={loading} />)}
             </div>
         </div>
     );
@@ -408,11 +407,11 @@ function PropertyFormModalBody({
                     {isHouseDetails(detailsState) && (<fieldset className="border border-gray-200 p-4 rounded-md"><legend className="text-base font-medium text-gray-900 px-2">House Details</legend><div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-6">
                         {renderInputWithIcon("houseName", "House/Apt Title", "text", detailsState.house_name, (e) => updateDetails('house_name', e.target.value), <IconHome className="h-4 w-4" />, "e.g., Villa Sunshine", undefined, undefined, true)}
                         {renderSelectWithIcon("houseType", "House Type", detailsState.house_type ?? 'APARTMENT_FLAT', (e) => updateDetails('house_type', e.target.value as HouseType), <IconBuildingCommunity className="h-4 w-4" />, houseTypeOptions)}
-                        {renderInputWithIcon("numBedrooms", "Bedrooms", "number", detailsState.num_bedrooms, (e) => updateDetails('num_bedrooms', parseNumberInput(e.target.value)), <IconBed className="h-4 w-4" />, "e.g., 3", 0)}
-                        {renderInputWithIcon("numBathrooms", "Bathrooms", "number", detailsState.num_bathrooms, (e) => updateDetails('num_bathrooms', parseNumberInput(e.target.value)), <IconNumber className="h-4 w-4" />, "e.g., 2", 0)}
-                        {renderInputWithIcon("numBalconies", "Balconies", "number", detailsState.num_balconies, (e) => updateDetails('num_balconies', parseNumberInput(e.target.value)), <IconNumber className="h-4 w-4" />, "e.g., 1", 0)}
-                        {renderInputWithIcon("totalFloorsHouse", "Total Floors (Building)", "number", detailsState.total_floors, (e) => updateDetails('total_floors', Math.max(1, parseNumberInput(e.target.value))), <IconBuilding className="h-4 w-4" />, "e.g., 10", 1)}
-                        {renderInputWithIcon("floorNumber", "Floor Number", "number", detailsState.floor_number, (e) => updateDetails('floor_number', Math.max(0, parseNumberInput(e.target.value))), <IconBuilding className="h-4 w-4" />, "e.g., 5", 0)}
+                        {renderInputWithIcon("numBedrooms", "Bedrooms", "number", detailsState.num_bedrooms, (e) => updateDetails('num_bedrooms', parseNullableNumberInput(e.target.value)), <IconBed className="h-4 w-4" />, "e.g., 3", 0)}
+                        {renderInputWithIcon("numBathrooms", "Bathrooms", "number", detailsState.num_bathrooms, (e) => updateDetails('num_bathrooms', parseNullableNumberInput(e.target.value)), <IconNumber className="h-4 w-4" />, "e.g., 2", 0)}
+                        {renderInputWithIcon("numBalconies", "Balconies", "number", detailsState.num_balconies, (e) => updateDetails('num_balconies', parseNullableNumberInput(e.target.value)), <IconNumber className="h-4 w-4" />, "e.g., 1", 0)}
+                        {renderInputWithIcon("totalFloorsHouse", "Total Floors (Building)", "number", detailsState.total_floors, (e) => updateDetails('total_floors', parseNullableNumberInput(e.target.value)), <IconBuilding className="h-4 w-4" />, "e.g., 10", 1)}
+                        {renderInputWithIcon("floorNumber", "Floor Number", "number", detailsState.floor_number, (e) => updateDetails('floor_number', parseNullableNumberInput(e.target.value)), <IconBuilding className="h-4 w-4" />, "e.g., 5", 0)}
                         {renderSelectWithIcon("carParking", "Car Parking", detailsState.car_parking ?? '', (e) => updateDetails('car_parking', e.target.value || undefined), <IconNumber className="h-4 w-4" />, carParkingOptions)}
                         {renderSelectWithIcon("furnishedStatus", "Furnishing", detailsState.furnished_status ?? 'UNFURNISHED', (e) => updateDetails('furnished_status', e.target.value as FurnishedStatus), <IconArmchair className="h-4 w-4" />, furnishedStatusOptions)}
                         {renderSelectWithIcon("facingDirection", "Facing Direction", detailsState.facing_direction ?? 'NORTH', (e) => updateDetails('facing_direction', e.target.value as Direction), <IconCompass className="h-4 w-4" />, directionOptions)}
@@ -425,16 +424,16 @@ function PropertyFormModalBody({
                         {renderInputWithIcon("landName", "Land Title/Name", "text", detailsState.land_name, (e) => updateDetails('land_name', e.target.value), <IconMap className="h-4 w-4" />, "e.g., Green Acres Plot", undefined, undefined, true)}
                         {renderSelectWithIcon("landType", "Land Type", detailsState.land_type ?? 'RESIDENTIAL', (e) => updateDetails('land_type', e.target.value as LandType), <IconMap className="h-4 w-4" />, landTypeOptions)}
                         {renderInputWithIcon("plotDimensions", "Plot Dimensions", "text", detailsState.plot_dimensions, (e) => updateDetails('plot_dimensions', e.target.value), <IconDimensions className="h-4 w-4" />, "e.g., 50x100 ft")}
-                        {renderInputWithIcon("roadAccessWidth", "Road Access Width (ft)", "number", detailsState.road_access_width_ft, (e) => updateDetails('road_access_width_ft', Math.max(0, parseNumberInput(e.target.value))), <IconRoad className="h-4 w-4" />, "e.g., 30", 0)}
+                        {renderInputWithIcon("roadAccessWidth", "Road Access Width (ft)", "number", detailsState.road_access_width_ft, (e) => updateDetails('road_access_width_ft', parseNullableNumberInput(e.target.value)), <IconRoad className="h-4 w-4" />, "e.g., 30", 0)}
                         {renderSelectWithIcon("isCornerPlotLand", "Corner Plot (Land)", detailsState.is_corner_plot ?? false, (e) => updateDetails('is_corner_plot', e.target.value === 'true'), <IconCheckbox className="h-4 w-4" />, booleanOptions)}
                         {renderSelectWithIcon("isDtcpApproved", "DTCP Approved", detailsState.is_dtcp_approved ?? false, (e) => updateDetails('is_dtcp_approved', e.target.value === 'true'), <IconSparkles className="h-4 w-4" />, booleanOptions)}
                     </div></fieldset>)}
                     {isBuildingDetails(detailsState) && (<fieldset className="border border-gray-200 p-4 rounded-md"><legend className="text-base font-medium text-gray-900 px-2">Building Details</legend><div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-6">
                         {renderInputWithIcon("buildingName", "Building Title/Name", "text", detailsState.building_name, (e) => updateDetails('building_name', e.target.value), <IconBuilding className="h-4 w-4" />, "e.g., Corporate Tower", undefined, undefined, true)}
                         {renderSelectWithIcon("buildingType", "Building Type", detailsState.building_type ?? 'OFFICE', (e) => updateDetails('building_type', e.target.value as BuildingType), <IconBuildingCommunity className="h-4 w-4" />, buildingTypeOptions)}
-                        {renderInputWithIcon("totalFloorsBuilding", "Total Floors", "number", detailsState.total_floors, (e) => updateDetails('total_floors', Math.max(1, parseNumberInput(e.target.value))), <IconBuildingWarehouse className="h-4 w-4" />, "e.g., 15", 1)}
-                        {renderInputWithIcon("numUnits", "Total Units", "number", detailsState.num_units, (e) => updateDetails('num_units', Math.max(1, parseNumberInput(e.target.value))), <IconLayoutGrid className="h-4 w-4" />, "e.g., 50", 1)}
-                        {renderInputWithIcon("availableUnits", "Available Units", "number", detailsState.available_units, (e) => updateDetails('available_units', Math.max(0, parseNumberInput(e.target.value))), <IconHomeCheck className="h-4 w-4" />, "e.g., 10", 0)}
+                        {renderInputWithIcon("totalFloorsBuilding", "Total Floors", "number", detailsState.total_floors, (e) => updateDetails('total_floors', parseNullableNumberInput(e.target.value)), <IconBuildingWarehouse className="h-4 w-4" />, "e.g., 15", 1)}
+                        {renderInputWithIcon("numUnits", "Total Units", "number", detailsState.num_units, (e) => updateDetails('num_units', parseNullableNumberInput(e.target.value)), <IconLayoutGrid className="h-4 w-4" />, "e.g., 50", 1)}
+                        {renderInputWithIcon("availableUnits", "Available Units", "number", detailsState.available_units, (e) => updateDetails('available_units', parseNullableNumberInput(e.target.value)), <IconHomeCheck className="h-4 w-4" />, "e.g., 10", 0)}
                         {renderInputWithIcon("commonAmenities", "Common Amenities (comma-separated)", "text", detailsState.common_amenities?.join(', ') ?? '', (e) => updateDetails('common_amenities', e.target.value.split(',').map(s => s.trim()).filter(Boolean)), <IconListDetails className="h-4 w-4" />, "e.g., Gym, Pool, Security")}
                     </div></fieldset>)}
                     <fieldset className="border border-gray-200 p-4 rounded-md">
